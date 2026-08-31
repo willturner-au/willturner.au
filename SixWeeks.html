@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Six Week — Training &amp; Nutrition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14171B; --surface:#1D2127; --surface-alt:#262B33; --raised:#2A2F38;
+  --text:#EDEEE7; --text-dim:#9AA0AA; --text-faint:#6B7178;
+  --accent:#D8FF4F; --accent-dim:#8FA83A;
+  --teal:#4FD6C0; --amber:#FFB238; --danger:#FF6B57;
+  --border:#2E333C; --radius:12px; --radius-sm:8px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased;}
+#app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;
+  background:var(--bg);position:relative;}
+.display{font-family:'Oswald',sans-serif;}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);
+  padding:14px 16px 0 16px;border-bottom:1px solid var(--border);}
+.brand{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;}
+.brand h1{font-family:'Oswald',sans-serif;font-weight:600;font-size:19px;margin:0;
+  letter-spacing:0.3px;}
+.brand .week-badge{font-size:12px;color:var(--bg);background:var(--accent);
+  padding:3px 9px;border-radius:20px;font-weight:600;}
+.datenav{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;}
+.datenav button{background:none;border:none;color:var(--text-dim);font-size:20px;
+  padding:4px 10px;cursor:pointer;line-height:1;}
+.datenav button:active{color:var(--accent);}
+.datenav .datelabel{font-size:14px;color:var(--text);font-weight:500;text-align:center;}
+.datenav .datelabel .sub{display:block;font-size:11px;color:var(--text-faint);margin-top:2px;}
+
+main{flex:1;padding:16px 16px 90px 16px;overflow-y:auto;}
+.tabpanel{display:none;}
+.tabpanel.active{display:block;}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px;}
+.card h2{font-family:'Oswald',sans-serif;font-size:14px;font-weight:500;margin:0 0 12px 0;
+  color:var(--text-dim);letter-spacing:0.2px;}
+.card h2 .accent{color:var(--accent);}
+
+/* Calorie ring/hero */
+.hero{display:flex;align-items:center;gap:18px;}
+.hero .ringwrap{position:relative;width:118px;height:118px;flex-shrink:0;}
+.hero svg{transform:rotate(-90deg);}
+.hero .ringnum{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;}
+.hero .ringnum .n{font-family:'Oswald',sans-serif;font-size:30px;font-weight:600;line-height:1;}
+.hero .ringnum .l{font-size:10px;color:var(--text-faint);margin-top:3px;}
+.hero .stats{flex:1;}
+.hero .statrow{display:flex;justify-content:space-between;font-size:13px;
+  padding:5px 0;border-bottom:1px solid var(--border);color:var(--text-dim);}
+.hero .statrow:last-child{border-bottom:none;}
+.hero .statrow b{color:var(--text);font-weight:600;}
+
+/* Macro bars */
+.macro{margin-bottom:10px;}
+.macro:last-child{margin-bottom:0;}
+.macro .mlabel{display:flex;justify-content:space-between;font-size:12px;
+  color:var(--text-dim);margin-bottom:5px;}
+.macro .mlabel b{color:var(--text);}
+.mbar{height:7px;border-radius:5px;background:var(--surface-alt);overflow:hidden;}
+.mbar .fill{height:100%;border-radius:5px;transition:width .3s ease;}
+.fill.protein{background:var(--teal);}
+.fill.carbs{background:var(--amber);}
+.fill.fat{background:#C48CFF;}
+.fill.cal{background:var(--accent);}
+
+/* Buttons & inputs */
+button.primary{background:var(--accent);color:#14171B;border:none;border-radius:var(--radius-sm);
+  padding:12px 16px;font-weight:600;font-size:14px;font-family:'Inter',sans-serif;cursor:pointer;
+  width:100%;}
+button.primary:active{opacity:0.85;}
+button.ghost{background:none;border:1px solid var(--border);color:var(--text);
+  border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;}
+button.chip{background:var(--surface-alt);border:1px solid var(--border);color:var(--text-dim);
+  border-radius:20px;padding:6px 13px;font-size:12px;cursor:pointer;white-space:nowrap;font-family:'Inter',sans-serif;}
+button.chip.active{background:var(--accent);border-color:var(--accent);color:#14171B;font-weight:600;}
+input,select{background:var(--surface-alt);border:1px solid var(--border);color:var(--text);
+  border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;font-family:'Inter',sans-serif;
+  width:100%;}
+input:focus,select:focus{outline:none;border-color:var(--accent);}
+label.field{display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px;margin-top:12px;}
+label.field:first-child{margin-top:0;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.formcard .submit{margin-top:16px;}
+
+/* Meal list */
+.mealitem{display:flex;align-items:center;justify-content:space-between;padding:10px 0;
+  border-bottom:1px solid var(--border);}
+.mealitem:last-child{border-bottom:none;}
+.mealitem .info{flex:1;min-width:0;}
+.mealitem .name{font-size:13.5px;font-weight:500;color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mealitem .meta{font-size:11.5px;color:var(--text-faint);margin-top:2px;}
+.mealitem .cal{font-family:'Oswald',sans-serif;font-size:15px;color:var(--accent);
+  margin-left:10px;white-space:nowrap;}
+.mealitem .del{background:none;border:none;color:var(--text-faint);font-size:16px;
+  padding:4px 8px;cursor:pointer;margin-left:6px;}
+.empty{text-align:center;color:var(--text-faint);font-size:13px;padding:22px 10px;}
+
+/* Food DB list */
+.searchbar{display:flex;gap:8px;margin-bottom:10px;}
+.chiprow{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;margin-bottom:4px;}
+.chiprow::-webkit-scrollbar{display:none;}
+.fooditem{padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.fooditem:last-child{border-bottom:none;}
+.fooditem .frow{display:flex;justify-content:space-between;align-items:baseline;}
+.fooditem .fname{font-size:13.5px;font-weight:500;}
+.fooditem .fcal{font-family:'Oswald',sans-serif;color:var(--accent);font-size:14px;}
+.fooditem .fmeta{font-size:11px;color:var(--text-faint);margin-top:2px;}
+
+/* Training */
+.weekgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px;}
+.daychip{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:8px 2px;text-align:center;cursor:pointer;}
+.daychip.today{border-color:var(--accent);}
+.daychip.selected{background:var(--accent);}
+.daychip.selected .dn,.daychip.selected .dl{color:#14171B;}
+.daychip .dl{font-size:9.5px;color:var(--text-faint);}
+.daychip .dn{font-size:14px;font-family:'Oswald',sans-serif;color:var(--text);margin-top:2px;}
+.daychip .dot{width:5px;height:5px;border-radius:50%;background:var(--teal);margin:4px auto 0 auto;
+  visibility:hidden;}
+.daychip .dot.show{visibility:visible;}
+.exlist{list-style:none;margin:0;padding:0;}
+.exlist li{padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px;
+  display:flex;align-items:center;gap:10px;}
+.exlist li:last-child{border-bottom:none;}
+.exlist input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0;}
+.togglebtn{display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:12px 14px;margin-bottom:10px;cursor:pointer;}
+.togglebtn.on{border-color:var(--accent);}
+.togglebtn .lbl{font-size:13.5px;}
+.togglebtn .sw{width:38px;height:22px;border-radius:20px;background:var(--border);
+  position:relative;flex-shrink:0;}
+.togglebtn .sw::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;
+  background:var(--text-dim);top:2px;left:2px;transition:all .2s ease;}
+.togglebtn.on .sw{background:var(--accent-dim);}
+.togglebtn.on .sw::after{left:18px;background:var(--accent);}
+
+/* Weekly dashboard */
+.weekstat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);
+  font-size:13px;}
+.weekstat:last-child{border-bottom:none;}
+.weekstat b{font-family:'Oswald',sans-serif;font-size:16px;color:var(--text);font-weight:600;}
+.barchart{display:flex;align-items:flex-end;gap:5px;height:70px;margin-top:6px;}
+.barchart .bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  height:100%;}
+.barchart .bcol .b{width:100%;border-radius:3px 3px 0 0;background:var(--surface-alt);position:relative;}
+.barchart .bcol .b.over{background:var(--danger);}
+.barchart .bcol .b.under{background:var(--accent);}
+.barchart .bcol .lbl{font-size:9px;color:var(--text-faint);margin-top:5px;}
+
+/* Settings */
+.setgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.calcbox{background:var(--surface-alt);border-radius:var(--radius-sm);padding:12px;margin-top:14px;}
+.calcrow{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--text-dim);}
+.calcrow b{color:var(--accent);font-family:'Oswald',sans-serif;font-size:14px;}
+.note{font-size:11.5px;color:var(--text-faint);margin-top:10px;line-height:1.5;}
+
+/* Bottom nav */
+nav.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+  background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:30;
+  padding-bottom:env(safe-area-inset-bottom);}
+nav.tabbar button{flex:1;background:none;border:none;color:var(--text-faint);
+  padding:10px 4px 8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;font-family:'Inter',sans-serif;}
+nav.tabbar button.active{color:var(--accent);}
+nav.tabbar button svg{width:20px;height:20px;}
+nav.tabbar button .tlabel{font-size:10px;font-weight:500;}
+
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:var(--raised);
+  color:var(--text);padding:10px 18px;border-radius:20px;font-size:13px;border:1px solid var(--border);
+  z-index:50;opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s ease;
+  max-width:90%;text-align:center;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+@media (min-width:481px){
+  #app{min-height:100vh;border-left:1px solid var(--border);border-right:1px solid var(--border);}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="top">
+    <div class="brand">
+      <h1>Six Week</h1>
+      <span class="week-badge" id="weekBadge">Week 1</span>
+    </div>
+    <div class="datenav">
+      <button id="prevDay" aria-label="Previous day">&#8249;</button>
+      <div class="datelabel" id="dateLabel">—</div>
+      <button id="nextDay" aria-label="Next day">&#8250;</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- TODAY -->
+    <section class="tabpanel active" id="tab-today">
+      <div class="card">
+        <h2>Calories today</h2>
+        <div class="hero">
+          <div class="ringwrap">
+            <svg width="118" height="118" viewBox="0 0 118 118">
+              <circle cx="59" cy="59" r="50" fill="none" stroke="#262B33" stroke-width="10"/>
+              <circle id="calRingFg" cx="59" cy="59" r="50" fill="none" stroke="#D8FF4F"
+                stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/>
+            </svg>
+            <div class="ringnum">
+              <div class="n" id="calRemaining">0</div>
+              <div class="l">left</div>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="statrow"><span>Eaten</span><b id="calIn">0</b></div>
+            <div class="statrow"><span>Burned</span><b id="calBurned">0</b></div>
+            <div class="statrow"><span>Target</span><b id="calTarget">0</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Macros</h2>
+        <div class="macro">
+          <div class="mlabel"><span>Protein</span><b id="mProtein">0 / 0g</b></div>
+          <div class="mbar"><div class="fill protein" id="mProteinBar" style="width:0%"></div></div>
+        </div>
+        <div class="macro">
+          <div class="mlabel"><span>Carbs</span><b id="mCarbs">0 / 0g</b></div>
+          <div class="mbar"><div class="fill carbs" id="mCarbsBar" style="width:0%"></div></div>
+        </div>
+        <div class="macro">
+          <div class="mlabel"><span>Fat</span><b id="mFat">0 / 0g</b></div>
+          <div class="mbar"><div class="fill fat" id="mFatBar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Today's plan: <span class="accent" id="todayPlanName">—</span></h2>
+        <div class="togglebtn" id="workoutToggle">
+          <span class="lbl">Workout completed</span>
+          <span class="sw"></span>
+        </div>
+        <label class="field">Body weight (kg)</label>
+        <input type="number" step="0.1" id="weightInput" placeholder="e.g. 84.6">
+      </div>
+
+      <div class="card">
+        <h2>Meals logged <span class="accent" id="mealCount"></span></h2>
+        <div id="todayMealList"><div class="empty">No meals logged yet</div></div>
+      </div>
+    </section>
+
+    <!-- MEALS -->
+    <section class="tabpanel" id="tab-meals">
+      <div class="card formcard">
+        <h2>Add a meal</h2>
+        <label class="field">Meal</label>
+        <select id="mealType">
+          <option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option>
+        </select>
+        <label class="field">Food item</label>
+        <input list="foodOptions" id="foodSearch" placeholder="Start typing a food...">
+        <datalist id="foodOptions"></datalist>
+        <div class="row2">
+          <div>
+            <label class="field">Servings</label>
+            <input type="number" step="0.25" min="0.25" value="1" id="servingsInput">
+          </div>
+          <div>
+            <label class="field">Calories</label>
+            <input type="number" id="calInput" placeholder="auto">
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label class="field">Protein (g)</label>
+            <input type="number" id="protInput" placeholder="auto">
+          </div>
+          <div>
+            <label class="field">Carbs (g)</label>
+            <input type="number" id="carbInput" placeholder="auto">
+          </div>
+        </div>
+        <label class="field">Fat (g)</label>
+        <input type="number" id="fatInput" placeholder="auto">
+        <div class="submit"><button class="primary" id="addMealBtn">Add meal</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Logged this day</h2>
+        <div id="mealsFullList"><div class="empty">No meals logged yet</div></div>
+      </div>
+    </section>
+
+    <!-- FOOD DB -->
+    <section class="tabpanel" id="tab-food">
+      <div class="card">
+        <h2>Food database <span class="accent" id="foodDbCount"></span></h2>
+        <div class="searchbar">
+          <input type="text" id="foodDbSearch" placeholder="Search foods...">
+        </div>
+        <div class="chiprow" id="categoryChips"></div>
+        <div id="foodDbList"></div>
+      </div>
+    </section>
+
+    <!-- TRAIN -->
+    <section class="tabpanel" id="tab-train">
+      <div class="card">
+        <h2>This week</h2>
+        <div class="weekgrid" id="weekGrid"></div>
+        <h2 id="trainDayTitle">—</h2>
+        <ul class="exlist" id="exerciseList"></ul>
+      </div>
+      <div class="card">
+        <h2>Weekly summary</h2>
+        <div class="weekstat"><span>Workouts completed</span><b id="wkWorkouts">0 / 4</b></div>
+        <div class="weekstat"><span>Runs completed</span><b id="wkRuns">0 / 2</b></div>
+        <div class="weekstat"><span>Avg weight</span><b id="wkAvgWeight">—</b></div>
+        <div class="weekstat"><span>Weight change vs start</span><b id="wkWeightChange">—</b></div>
+        <h2 style="margin-top:16px">Last 7 days — calories vs target</h2>
+        <div class="barchart" id="calBarChart"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="tabpanel" id="tab-settings">
+      <div class="card">
+        <h2>Your profile</h2>
+        <div class="setgrid">
+          <div><label class="field">Age</label><input type="number" id="setAge"></div>
+          <div><label class="field">Sex</label>
+            <select id="setSex"><option value="M">M</option><option value="F">F</option></select>
+          </div>
+          <div><label class="field">Height (cm)</label><input type="number" id="setHeight"></div>
+          <div><label class="field">Weight (kg)</label><input type="number" step="0.1" id="setWeight"></div>
+          <div><label class="field">Goal weight (kg)</label><input type="number" step="0.1" id="setGoalWeight"></div>
+          <div><label class="field">Activity</label>
+            <select id="setActivity">
+              <option>Sedentary</option><option>Light</option><option>Moderate</option>
+              <option>Active</option><option>Very Active</option>
+            </select>
+          </div>
+        </div>
+        <label class="field">Calorie deficit (kcal/day)</label>
+        <input type="number" id="setDeficit">
+        <label class="field">Block start date</label>
+        <input type="date" id="setStartDate">
+        <div class="calcbox">
+          <div class="calcrow"><span>BMR</span><b id="calcBMR">—</b></div>
+          <div class="calcrow"><span>Maintenance (TDEE)</span><b id="calcTDEE">—</b></div>
+          <div class="calcrow"><span>Calorie target</span><b id="calcTarget">—</b></div>
+          <div class="calcrow"><span>Protein target</span><b id="calcProtein">—</b></div>
+          <div class="calcrow"><span>Carb target</span><b id="calcCarb">—</b></div>
+          <div class="calcrow"><span>Fat target</span><b id="calcFat">—</b></div>
+        </div>
+        <div class="note">Targets recalculate automatically from your profile. Everything is saved on this device/account only — no one else can see it.</div>
+        <div class="submit" style="margin-top:14px"><button class="primary" id="saveSettingsBtn">Save profile</button></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+      <span class="tlabel">Today</span>
+    </button>
+    <button class="tab-btn" data-tab="meals">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M6 2v7a3 3 0 003 3M18 2v20M6 9h0"/><circle cx="12" cy="12" r="0"/></svg>
+      <span class="tlabel">Meals</span>
+    </button>
+    <button class="tab-btn" data-tab="food">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>
+      <span class="tlabel">Foods</span>
+    </button>
+    <button class="tab-btn" data-tab="train">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7l0 10M18 7v10M2 12h4M18 12h4M9 7h6v10H9z"/></svg>
+      <span class="tlabel">Train</span>
+    </button>
+    <button class="tab-btn" data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.6V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.6 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.6 1z"/></svg>
+      <span class="tlabel">Settings</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const FOOD_DB = [{"cat":"Protein","name":"Chicken breast, grilled","serving":"100g","cal":165,"protein":31,"carbs":0,"fat":3.6},{"cat":"Protein","name":"Chicken thigh, skinless","serving":"100g","cal":179,"protein":24,"carbs":0,"fat":8.9},{"cat":"Protein","name":"Chicken thigh, with skin","serving":"100g","cal":209,"protein":22,"carbs":0,"fat":13},{"cat":"Protein","name":"Chicken drumstick, roasted","serving":"100g","cal":172,"protein":24,"carbs":0,"fat":8},{"cat":"Protein","name":"Turkey breast, cooked","serving":"100g","cal":135,"protein":30,"carbs":0,"fat":1},{"cat":"Protein","name":"Turkey mince, cooked","serving":"100g","cal":176,"protein":27,"carbs":0,"fat":7},{"cat":"Protein","name":"Beef mince, 5% fat, cooked","serving":"100g","cal":174,"protein":26,"carbs":0,"fat":7},{"cat":"Protein","name":"Beef mince, 20% fat, cooked","serving":"100g","cal":254,"protein":26,"carbs":0,"fat":17},{"cat":"Protein","name":"Beef steak, sirloin, grilled","serving":"100g","cal":183,"protein":31,"carbs":0,"fat":6},{"cat":"Protein","name":"Pork loin, roasted","serving":"100g","cal":165,"protein":28,"carbs":0,"fat":5},{"cat":"Protein","name":"Pork chop, grilled","serving":"100g","cal":231,"protein":27,"carbs":0,"fat":13},{"cat":"Protein","name":"Bacon, grilled","serving":"2 rashers (30g)","cal":90,"protein":8,"carbs":0,"fat":6},{"cat":"Protein","name":"Salmon, cooked","serving":"100g","cal":208,"protein":20,"carbs":0,"fat":13},{"cat":"Protein","name":"Tuna, canned in water","serving":"100g (drained)","cal":116,"protein":26,"carbs":0,"fat":1},{"cat":"Protein","name":"Tuna, canned in oil","serving":"100g (drained)","cal":189,"protein":25,"carbs":0,"fat":9},{"cat":"Protein","name":"Cod, baked","serving":"100g","cal":105,"protein":23,"carbs":0,"fat":1},{"cat":"Protein","name":"Prawns, cooked","serving":"100g","cal":99,"protein":24,"carbs":0.2,"fat":0.3},{"cat":"Protein","name":"Mackerel, smoked","serving":"100g","cal":220,"protein":19,"carbs":0,"fat":16},{"cat":"Protein","name":"Eggs, whole","serving":"1 large (50g)","cal":78,"protein":6,"carbs":0.6,"fat":5},{"cat":"Protein","name":"Egg whites","serving":"100g","cal":52,"protein":11,"carbs":0.7,"fat":0.2},{"cat":"Protein","name":"Greek yogurt, plain 0%","serving":"170g pot","cal":100,"protein":17,"carbs":6,"fat":0.5},{"cat":"Protein","name":"Greek yogurt, full fat","serving":"170g pot","cal":180,"protein":13,"carbs":8,"fat":10},{"cat":"Protein","name":"Cottage cheese, low fat","serving":"100g","cal":98,"protein":11,"carbs":3.4,"fat":4.3},{"cat":"Protein","name":"Whey protein powder","serving":"1 scoop (30g)","cal":120,"protein":24,"carbs":3,"fat":1.5},{"cat":"Protein","name":"Plant protein powder (pea)","serving":"1 scoop (30g)","cal":110,"protein":21,"carbs":3,"fat":2},{"cat":"Protein","name":"Tofu, firm","serving":"100g","cal":144,"protein":15,"carbs":3,"fat":8.7},{"cat":"Protein","name":"Tempeh","serving":"100g","cal":192,"protein":20,"carbs":8,"fat":11},{"cat":"Protein","name":"Edamame, cooked","serving":"100g","cal":121,"protein":11,"carbs":10,"fat":5},{"cat":"Protein","name":"Lentils, cooked","serving":"100g","cal":116,"protein":9,"carbs":20,"fat":0.4},{"cat":"Protein","name":"Chickpeas, cooked","serving":"100g","cal":164,"protein":9,"carbs":27,"fat":2.6},{"cat":"Carbs/Grains","name":"White rice, cooked","serving":"100g","cal":130,"protein":2.7,"carbs":28,"fat":0.3},{"cat":"Carbs/Grains","name":"Brown rice, cooked","serving":"100g","cal":123,"protein":2.7,"carbs":26,"fat":1},{"cat":"Carbs/Grains","name":"Basmati rice, cooked","serving":"100g","cal":121,"protein":3,"carbs":25,"fat":0.4},{"cat":"Carbs/Grains","name":"Oats, dry","serving":"50g","cal":190,"protein":7,"carbs":33,"fat":3.5},{"cat":"Carbs/Grains","name":"Wholemeal bread","serving":"1 slice (40g)","cal":95,"protein":4.5,"carbs":16,"fat":1.2},{"cat":"Carbs/Grains","name":"White bread","serving":"1 slice (36g)","cal":92,"protein":3,"carbs":17,"fat":1},{"cat":"Carbs/Grains","name":"Sourdough bread","serving":"1 slice (50g)","cal":130,"protein":5,"carbs":25,"fat":0.8},{"cat":"Carbs/Grains","name":"Bagel, plain","serving":"1 bagel (90g)","cal":245,"protein":9,"carbs":48,"fat":1.5},{"cat":"Carbs/Grains","name":"Sweet potato, baked","serving":"100g","cal":90,"protein":2,"carbs":21,"fat":0.2},{"cat":"Carbs/Grains","name":"White potato, boiled","serving":"100g","cal":87,"protein":2,"carbs":20,"fat":0.1},{"cat":"Carbs/Grains","name":"Potato, roasted","serving":"100g","cal":149,"protein":3,"carbs":26,"fat":4.5},{"cat":"Carbs/Grains","name":"Pasta, cooked","serving":"100g","cal":131,"protein":5,"carbs":25,"fat":1.1},{"cat":"Carbs/Grains","name":"Wholewheat pasta, cooked","serving":"100g","cal":124,"protein":5,"carbs":27,"fat":1},{"cat":"Carbs/Grains","name":"Quinoa, cooked","serving":"100g","cal":120,"protein":4.4,"carbs":21,"fat":1.9},{"cat":"Carbs/Grains","name":"Couscous, cooked","serving":"100g","cal":112,"protein":3.8,"carbs":23,"fat":0.2},{"cat":"Carbs/Grains","name":"Noodles, egg, cooked","serving":"100g","cal":138,"protein":4.5,"carbs":25,"fat":2},{"cat":"Carbs/Grains","name":"Tortilla wrap, flour","serving":"1 medium (60g)","cal":180,"protein":5,"carbs":30,"fat":4},{"cat":"Carbs/Grains","name":"Rice cakes","serving":"2 cakes (18g)","cal":70,"protein":1.5,"carbs":15,"fat":0.3},{"cat":"Carbs/Grains","name":"Crackers, plain","serving":"4 crackers (20g)","cal":85,"protein":2,"carbs":15,"fat":2},{"cat":"Carbs/Grains","name":"Corn on the cob","serving":"1 medium (150g)","cal":155,"protein":4.5,"carbs":34,"fat":1.6},{"cat":"Carbs/Grains","name":"Baked beans","serving":"200g can","cal":190,"protein":10,"carbs":34,"fat":1},{"cat":"Carbs/Grains","name":"Popcorn, plain, air-popped","serving":"30g","cal":110,"protein":3.5,"carbs":22,"fat":1.5},{"cat":"Carbs/Grains","name":"Granola","serving":"50g","cal":220,"protein":5,"carbs":30,"fat":9},{"cat":"Carbs/Grains","name":"Muesli","serving":"50g","cal":180,"protein":5,"carbs":32,"fat":3},{"cat":"Carbs/Grains","name":"Naan bread","serving":"1 piece (90g)","cal":260,"protein":9,"carbs":45,"fat":6},{"cat":"Fruit","name":"Banana","serving":"1 medium (118g)","cal":105,"protein":1.3,"carbs":27,"fat":0.4},{"cat":"Fruit","name":"Apple","serving":"1 medium (182g)","cal":95,"protein":0.5,"carbs":25,"fat":0.3},{"cat":"Fruit","name":"Orange","serving":"1 medium (131g)","cal":62,"protein":1.2,"carbs":15,"fat":0.2},{"cat":"Fruit","name":"Blueberries","serving":"100g","cal":57,"protein":0.7,"carbs":14,"fat":0.3},{"cat":"Fruit","name":"Strawberries","serving":"100g","cal":32,"protein":0.7,"carbs":8,"fat":0.3},{"cat":"Fruit","name":"Grapes","serving":"100g","cal":69,"protein":0.7,"carbs":18,"fat":0.2},{"cat":"Fruit","name":"Pineapple","serving":"100g","cal":50,"protein":0.5,"carbs":13,"fat":0.1},{"cat":"Fruit","name":"Mango","serving":"100g","cal":60,"protein":0.8,"carbs":15,"fat":0.4},{"cat":"Fruit","name":"Watermelon","serving":"100g","cal":30,"protein":0.6,"carbs":8,"fat":0.2},{"cat":"Fruit","name":"Kiwi","serving":"1 medium (69g)","cal":42,"protein":0.8,"carbs":10,"fat":0.4},{"cat":"Fruit","name":"Pear","serving":"1 medium (178g)","cal":101,"protein":0.6,"carbs":27,"fat":0.2},{"cat":"Fruit","name":"Peach","serving":"1 medium (150g)","cal":59,"protein":1.4,"carbs":14,"fat":0.4},{"cat":"Fruit","name":"Raspberries","serving":"100g","cal":52,"protein":1.2,"carbs":12,"fat":0.7},{"cat":"Fruit","name":"Cherries","serving":"100g","cal":63,"protein":1.1,"carbs":16,"fat":0.2},{"cat":"Fruit","name":"Avocado","serving":"1/2 medium (100g)","cal":160,"protein":2,"carbs":8.5,"fat":15},{"cat":"Fruit","name":"Dates, dried","serving":"30g (~2 dates)","cal":83,"protein":0.6,"carbs":22,"fat":0.1},{"cat":"Fruit","name":"Raisins","serving":"30g","cal":90,"protein":1,"carbs":22,"fat":0.1},{"cat":"Fruit","name":"Grapefruit","serving":"1/2 medium (123g)","cal":52,"protein":1,"carbs":13,"fat":0.2},{"cat":"Fruit","name":"Plum","serving":"1 medium (66g)","cal":30,"protein":0.5,"carbs":8,"fat":0.2},{"cat":"Fruit","name":"Pomegranate seeds","serving":"100g","cal":83,"protein":1.7,"carbs":19,"fat":1.2},{"cat":"Vegetables","name":"Broccoli, steamed","serving":"100g","cal":35,"protein":2.4,"carbs":7,"fat":0.4},{"cat":"Vegetables","name":"Cauliflower, steamed","serving":"100g","cal":25,"protein":2,"carbs":5,"fat":0.3},{"cat":"Vegetables","name":"Spinach, raw","serving":"100g","cal":23,"protein":2.9,"carbs":3.6,"fat":0.4},{"cat":"Vegetables","name":"Mixed salad leaves","serving":"100g","cal":20,"protein":1.5,"carbs":3,"fat":0.2},{"cat":"Vegetables","name":"Carrots, raw","serving":"100g","cal":41,"protein":0.9,"carbs":10,"fat":0.2},{"cat":"Vegetables","name":"Green beans, steamed","serving":"100g","cal":31,"protein":1.8,"carbs":7,"fat":0.2},{"cat":"Vegetables","name":"Peas, cooked","serving":"100g","cal":84,"protein":5.4,"carbs":14,"fat":0.4},{"cat":"Vegetables","name":"Bell pepper","serving":"100g","cal":31,"protein":1,"carbs":6,"fat":0.3},{"cat":"Vegetables","name":"Tomato","serving":"1 medium (123g)","cal":22,"protein":1.1,"carbs":4.8,"fat":0.2},{"cat":"Vegetables","name":"Cucumber","serving":"100g","cal":15,"protein":0.7,"carbs":3.6,"fat":0.1},{"cat":"Vegetables","name":"Mushrooms, cooked","serving":"100g","cal":22,"protein":3.1,"carbs":3.3,"fat":0.4},{"cat":"Vegetables","name":"Onion, raw","serving":"100g","cal":40,"protein":1.1,"carbs":9,"fat":0.1},{"cat":"Vegetables","name":"Courgette/zucchini, cooked","serving":"100g","cal":17,"protein":1.2,"carbs":3.1,"fat":0.3},{"cat":"Vegetables","name":"Sweetcorn, canned","serving":"100g","cal":76,"protein":2.9,"carbs":17,"fat":1},{"cat":"Vegetables","name":"Butternut squash, roasted","serving":"100g","cal":45,"protein":1,"carbs":12,"fat":0.1},{"cat":"Vegetables","name":"Aubergine/eggplant, cooked","serving":"100g","cal":35,"protein":0.8,"carbs":8.6,"fat":0.2},{"cat":"Vegetables","name":"Kale, steamed","serving":"100g","cal":49,"protein":4.3,"carbs":8.8,"fat":0.9},{"cat":"Vegetables","name":"Asparagus, steamed","serving":"100g","cal":22,"protein":2.4,"carbs":4,"fat":0.2},{"cat":"Vegetables","name":"Beetroot, cooked","serving":"100g","cal":44,"protein":1.7,"carbs":10,"fat":0.2},{"cat":"Vegetables","name":"Cabbage, cooked","serving":"100g","cal":23,"protein":1.3,"carbs":5,"fat":0.2},{"cat":"Dairy","name":"Milk, whole","serving":"200ml","cal":122,"protein":6.6,"carbs":9.6,"fat":6.6},{"cat":"Dairy","name":"Milk, semi-skimmed","serving":"200ml","cal":92,"protein":6.8,"carbs":9.4,"fat":3.4},{"cat":"Dairy","name":"Milk, skimmed","serving":"200ml","cal":68,"protein":6.8,"carbs":9.8,"fat":0.4},{"cat":"Dairy","name":"Almond milk, unsweetened","serving":"200ml","cal":30,"protein":0.6,"carbs":0.6,"fat":2.4},{"cat":"Dairy","name":"Soy milk, unsweetened","serving":"200ml","cal":66,"protein":6.6,"carbs":1,"fat":3.6},{"cat":"Dairy","name":"Oat milk","serving":"200ml","cal":90,"protein":2,"carbs":14,"fat":3},{"cat":"Dairy","name":"Cheddar cheese","serving":"30g","cal":122,"protein":7.5,"carbs":0.1,"fat":10},{"cat":"Dairy","name":"Mozzarella cheese","serving":"30g","cal":85,"protein":6.3,"carbs":0.6,"fat":6.3},{"cat":"Dairy","name":"Feta cheese","serving":"30g","cal":75,"protein":4,"carbs":1.1,"fat":6},{"cat":"Dairy","name":"Cream cheese","serving":"30g","cal":100,"protein":2,"carbs":1,"fat":10},{"cat":"Dairy","name":"Butter","serving":"1 tbsp (14g)","cal":100,"protein":0.1,"carbs":0,"fat":11.4},{"cat":"Dairy","name":"Single cream","serving":"30ml","cal":60,"protein":0.7,"carbs":1.4,"fat":6},{"cat":"Dairy","name":"Ice cream, vanilla","serving":"100g","cal":207,"protein":3.5,"carbs":24,"fat":11},{"cat":"Dairy","name":"Custard","serving":"100g","cal":118,"protein":3.7,"carbs":17,"fat":4},{"cat":"Dairy","name":"Skyr yogurt, plain","serving":"170g","cal":100,"protein":18,"carbs":7,"fat":0.3},{"cat":"Fats/Nuts","name":"Olive oil","serving":"1 tbsp (14g)","cal":119,"protein":0,"carbs":0,"fat":14},{"cat":"Fats/Nuts","name":"Vegetable oil","serving":"1 tbsp (14g)","cal":124,"protein":0,"carbs":0,"fat":14},{"cat":"Fats/Nuts","name":"Coconut oil","serving":"1 tbsp (14g)","cal":121,"protein":0,"carbs":0,"fat":14},{"cat":"Fats/Nuts","name":"Peanut butter","serving":"1 tbsp (16g)","cal":95,"protein":4,"carbs":3,"fat":8},{"cat":"Fats/Nuts","name":"Almond butter","serving":"1 tbsp (16g)","cal":98,"protein":3.4,"carbs":3,"fat":9},{"cat":"Fats/Nuts","name":"Almonds","serving":"30g (~23 nuts)","cal":174,"protein":6.4,"carbs":6.1,"fat":15},{"cat":"Fats/Nuts","name":"Walnuts","serving":"30g","cal":196,"protein":4.6,"carbs":4,"fat":19.6},{"cat":"Fats/Nuts","name":"Cashews","serving":"30g","cal":165,"protein":5.5,"carbs":9,"fat":13},{"cat":"Fats/Nuts","name":"Pistachios","serving":"30g","cal":159,"protein":6,"carbs":8,"fat":13},{"cat":"Fats/Nuts","name":"Mixed nuts","serving":"30g","cal":180,"protein":5,"carbs":6,"fat":16},{"cat":"Fats/Nuts","name":"Chia seeds","serving":"15g (1 tbsp)","cal":73,"protein":2.5,"carbs":6.3,"fat":4.6},{"cat":"Fats/Nuts","name":"Flaxseed","serving":"15g","cal":75,"protein":2.6,"carbs":4,"fat":6},{"cat":"Fats/Nuts","name":"Pumpkin seeds","serving":"30g","cal":165,"protein":8.5,"carbs":5,"fat":14},{"cat":"Fats/Nuts","name":"Sunflower seeds","serving":"30g","cal":175,"protein":6,"carbs":6,"fat":15.5},{"cat":"Fats/Nuts","name":"Coconut, desiccated","serving":"20g","cal":130,"protein":1.3,"carbs":2,"fat":12.6},{"cat":"Snacks","name":"Protein bar (avg)","serving":"1 bar (60g)","cal":220,"protein":20,"carbs":22,"fat":8},{"cat":"Snacks","name":"Granola bar","serving":"1 bar (35g)","cal":140,"protein":3,"carbs":22,"fat":5},{"cat":"Snacks","name":"Dark chocolate 70%","serving":"20g","cal":115,"protein":1.4,"carbs":8,"fat":8.5},{"cat":"Snacks","name":"Milk chocolate","serving":"20g","cal":107,"protein":1.5,"carbs":12,"fat":6},{"cat":"Snacks","name":"Crisps/potato chips","serving":"30g bag","cal":160,"protein":2,"carbs":15,"fat":10},{"cat":"Snacks","name":"Tortilla chips","serving":"30g","cal":140,"protein":2,"carbs":18,"fat":7},{"cat":"Snacks","name":"Pretzels","serving":"30g","cal":115,"protein":3,"carbs":24,"fat":1},{"cat":"Snacks","name":"Hummus","serving":"50g","cal":83,"protein":2.5,"carbs":6,"fat":5.7},{"cat":"Snacks","name":"Guacamole","serving":"50g","cal":80,"protein":1,"carbs":4,"fat":7},{"cat":"Snacks","name":"Trail mix","serving":"30g","cal":140,"protein":4,"carbs":13,"fat":9},{"cat":"Snacks","name":"Rice krispie treat","serving":"1 bar (28g)","cal":110,"protein":1,"carbs":22,"fat":2},{"cat":"Snacks","name":"Cereal bar (fruit)","serving":"1 bar (25g)","cal":95,"protein":1,"carbs":19,"fat":1.5},{"cat":"Snacks","name":"Digestive biscuits","serving":"2 biscuits (30g)","cal":140,"protein":2,"carbs":20,"fat":6},{"cat":"Snacks","name":"Chocolate chip cookie","serving":"1 medium (25g)","cal":120,"protein":1.5,"carbs":16,"fat":6},{"cat":"Snacks","name":"Flapjack","serving":"1 bar (70g)","cal":310,"protein":4,"carbs":40,"fat":15},{"cat":"Breakfast","name":"Cornflakes","serving":"40g","cal":150,"protein":3,"carbs":33,"fat":0.5},{"cat":"Breakfast","name":"Weetabix","serving":"2 biscuits (37g)","cal":135,"protein":4.5,"carbs":28,"fat":0.8},{"cat":"Breakfast","name":"Bran flakes","serving":"40g","cal":134,"protein":4,"carbs":30,"fat":1},{"cat":"Breakfast","name":"Porridge, made with water","serving":"200g bowl","cal":120,"protein":4,"carbs":21,"fat":2.5},{"cat":"Breakfast","name":"Porridge, made with milk","serving":"200g bowl","cal":180,"protein":7,"carbs":25,"fat":5},{"cat":"Breakfast","name":"Pancakes","serving":"2 medium (80g)","cal":180,"protein":5,"carbs":28,"fat":5},{"cat":"Breakfast","name":"French toast","serving":"2 slices (100g)","cal":280,"protein":10,"carbs":35,"fat":11},{"cat":"Breakfast","name":"Croissant","serving":"1 medium (60g)","cal":230,"protein":5,"carbs":26,"fat":12},{"cat":"Breakfast","name":"Breakfast smoothie (fruit + yogurt)","serving":"300ml","cal":220,"protein":8,"carbs":40,"fat":3},{"cat":"Breakfast","name":"Full English breakfast","serving":"1 plate","cal":750,"protein":40,"carbs":55,"fat":40},{"cat":"Sauces/Condiments","name":"Ketchup","serving":"1 tbsp (15g)","cal":15,"protein":0.2,"carbs":4,"fat":0},{"cat":"Sauces/Condiments","name":"Mayonnaise","serving":"1 tbsp (15g)","cal":94,"protein":0.1,"carbs":0.1,"fat":10},{"cat":"Sauces/Condiments","name":"BBQ sauce","serving":"1 tbsp (15g)","cal":30,"protein":0.2,"carbs":7,"fat":0.1},{"cat":"Sauces/Condiments","name":"Soy sauce","serving":"1 tbsp (15ml)","cal":8,"protein":1.3,"carbs":0.8,"fat":0},{"cat":"Sauces/Condiments","name":"Sriracha","serving":"1 tbsp (15g)","cal":15,"protein":0.3,"carbs":3,"fat":0},{"cat":"Sauces/Condiments","name":"Salad dressing, vinaigrette","serving":"1 tbsp (15ml)","cal":45,"protein":0,"carbs":2,"fat":4.5},{"cat":"Sauces/Condiments","name":"Honey","serving":"1 tbsp (21g)","cal":64,"protein":0.1,"carbs":17,"fat":0},{"cat":"Sauces/Condiments","name":"Maple syrup","serving":"1 tbsp (20g)","cal":52,"protein":0,"carbs":13,"fat":0},{"cat":"Sauces/Condiments","name":"Tomato pasta sauce","serving":"100g","cal":55,"protein":1.5,"carbs":9,"fat":1.5},{"cat":"Sauces/Condiments","name":"Pesto","serving":"1 tbsp (15g)","cal":80,"protein":1.5,"carbs":1.5,"fat":8},{"cat":"Alcohol","name":"Beer, lager","serving":"1 pint (568ml)","cal":215,"protein":2,"carbs":18,"fat":0},{"cat":"Alcohol","name":"Beer, IPA (craft, ~6%)","serving":"1 pint (568ml)","cal":260,"protein":2,"carbs":20,"fat":0},{"cat":"Alcohol","name":"Cider","serving":"1 pint (568ml)","cal":216,"protein":0,"carbs":22,"fat":0},{"cat":"Alcohol","name":"Wine, red","serving":"175ml glass","cal":160,"protein":0.1,"carbs":4,"fat":0},{"cat":"Alcohol","name":"Wine, white","serving":"175ml glass","cal":159,"protein":0.1,"carbs":3,"fat":0},{"cat":"Alcohol","name":"Prosecco","serving":"125ml glass","cal":89,"protein":0.2,"carbs":2.5,"fat":0},{"cat":"Alcohol","name":"Champagne","serving":"125ml glass","cal":95,"protein":0.2,"carbs":2,"fat":0},{"cat":"Alcohol","name":"Rum, white/dark (single measure)","serving":"25ml","cal":55,"protein":0,"carbs":0,"fat":0},{"cat":"Alcohol","name":"Rum and coke","serving":"25ml rum + 150ml cola","cal":120,"protein":0,"carbs":17,"fat":0},{"cat":"Alcohol","name":"Rum and diet coke","serving":"25ml rum + 150ml diet cola","cal":56,"protein":0,"carbs":0,"fat":0},{"cat":"Alcohol","name":"Vodka (single measure)","serving":"25ml","cal":55,"protein":0,"carbs":0,"fat":0},{"cat":"Alcohol","name":"Gin (single measure)","serving":"25ml","cal":55,"protein":0,"carbs":0,"fat":0},{"cat":"Alcohol","name":"Whisky (single measure)","serving":"25ml","cal":55,"protein":0,"carbs":0,"fat":0},{"cat":"Alcohol","name":"Gin and tonic","serving":"25ml gin + 150ml tonic","cal":115,"protein":0,"carbs":9,"fat":0},{"cat":"Alcohol","name":"Baileys/cream liqueur","serving":"25ml","cal":80,"protein":0.6,"carbs":6,"fat":4},{"cat":"Alcohol","name":"Cocktail, mojito","serving":"1 glass (~200ml)","cal":160,"protein":0,"carbs":16,"fat":0},{"cat":"Soft Drinks","name":"Cola (regular)","serving":"330ml can","cal":139,"protein":0,"carbs":35,"fat":0},{"cat":"Soft Drinks","name":"Cola (diet/zero)","serving":"330ml can","cal":1,"protein":0,"carbs":0,"fat":0},{"cat":"Soft Drinks","name":"Lemonade","serving":"330ml can","cal":130,"protein":0,"carbs":34,"fat":0},{"cat":"Soft Drinks","name":"Orange juice","serving":"200ml","cal":90,"protein":1.4,"carbs":21,"fat":0.2},{"cat":"Soft Drinks","name":"Apple juice","serving":"200ml","cal":92,"protein":0.2,"carbs":23,"fat":0.2},{"cat":"Soft Drinks","name":"Energy drink","serving":"250ml can","cal":115,"protein":0,"carbs":28,"fat":0},{"cat":"Soft Drinks","name":"Sports drink (isotonic)","serving":"500ml bottle","cal":130,"protein":0,"carbs":32,"fat":0},{"cat":"Soft Drinks","name":"Tonic water","serving":"200ml","cal":70,"protein":0,"carbs":18,"fat":0},{"cat":"Soft Drinks","name":"Ginger beer","serving":"330ml can","cal":130,"protein":0,"carbs":33,"fat":0},{"cat":"Soft Drinks","name":"Iced tea, sweetened","serving":"330ml can","cal":90,"protein":0,"carbs":23,"fat":0},{"cat":"Soft Drinks","name":"Squash/cordial, diluted","serving":"250ml","cal":45,"protein":0,"carbs":11,"fat":0},{"cat":"Soft Drinks","name":"Sparkling water, flavoured","serving":"330ml can","cal":5,"protein":0,"carbs":1,"fat":0},{"cat":"Soft Drinks","name":"Milkshake","serving":"300ml","cal":300,"protein":9,"carbs":45,"fat":9},{"cat":"Soft Drinks","name":"Smoothie, fruit (shop-bought)","serving":"250ml","cal":130,"protein":1.5,"carbs":30,"fat":0.5},{"cat":"Soft Drinks","name":"Black coffee","serving":"1 cup","cal":2,"protein":0.3,"carbs":0,"fat":0},{"cat":"Takeaway","name":"Big Mac (McDonald's)","serving":"1 burger","cal":550,"protein":25,"carbs":45,"fat":30},{"cat":"Takeaway","name":"McDonald's medium fries","serving":"1 portion","cal":340,"protein":4,"carbs":44,"fat":16},{"cat":"Takeaway","name":"Chicken nuggets (McDonald's)","serving":"6 pieces","cal":259,"protein":14,"carbs":15,"fat":16},{"cat":"Takeaway","name":"McDonald's cheeseburger","serving":"1 burger","cal":300,"protein":15,"carbs":33,"fat":12},{"cat":"Takeaway","name":"McChicken sandwich","serving":"1 sandwich","cal":400,"protein":14,"carbs":40,"fat":20},{"cat":"Takeaway","name":"KFC Original Recipe chicken","serving":"1 piece","cal":320,"protein":22,"carbs":11,"fat":20},{"cat":"Takeaway","name":"KFC popcorn chicken","serving":"regular portion","cal":380,"protein":22,"carbs":22,"fat":23},{"cat":"Takeaway","name":"Burger King Whopper","serving":"1 burger","cal":660,"protein":28,"carbs":49,"fat":40},{"cat":"Takeaway","name":"Burger King chicken fries","serving":"6 pieces","cal":220,"protein":12,"carbs":17,"fat":12},{"cat":"Takeaway","name":"Doner kebab, meat + pitta + salad","serving":"1 regular","cal":800,"protein":40,"carbs":70,"fat":42},{"cat":"Takeaway","name":"Shish kebab wrap","serving":"1 wrap","cal":550,"protein":35,"carbs":45,"fat":22},{"cat":"Takeaway","name":"Fish and chips","serving":"1 regular portion","cal":850,"protein":35,"carbs":90,"fat":40},{"cat":"Takeaway","name":"Battered sausage and chips","serving":"1 portion","cal":700,"protein":22,"carbs":70,"fat":38},{"cat":"Takeaway","name":"Pepperoni pizza","serving":"1 large slice","cal":300,"protein":12,"carbs":34,"fat":13},{"cat":"Takeaway","name":"Margherita pizza","serving":"1 large slice","cal":250,"protein":11,"carbs":32,"fat":9},{"cat":"Takeaway","name":"BBQ meat feast pizza","serving":"1 large slice","cal":320,"protein":14,"carbs":33,"fat":15},{"cat":"Takeaway","name":"Chicken chow mein","serving":"1 portion (~350g)","cal":450,"protein":25,"carbs":55,"fat":14},{"cat":"Takeaway","name":"Sweet and sour chicken with rice","serving":"1 portion","cal":700,"protein":30,"carbs":95,"fat":20},{"cat":"Takeaway","name":"Egg fried rice","serving":"1 portion (300g)","cal":450,"protein":9,"carbs":70,"fat":14},{"cat":"Takeaway","name":"Spring rolls","serving":"2 rolls","cal":220,"protein":5,"carbs":25,"fat":11},{"cat":"Takeaway","name":"Chicken tikka masala with rice","serving":"1 portion","cal":750,"protein":35,"carbs":80,"fat":30},{"cat":"Takeaway","name":"Chicken korma with rice","serving":"1 portion","cal":800,"protein":32,"carbs":85,"fat":38},{"cat":"Takeaway","name":"Lamb rogan josh with rice","serving":"1 portion","cal":780,"protein":38,"carbs":75,"fat":35},{"cat":"Takeaway","name":"Vegetable samosa","serving":"1 samosa","cal":130,"protein":3,"carbs":16,"fat":6},{"cat":"Takeaway","name":"Chicken burrito bowl (Chipotle-style)","serving":"1 bowl","cal":650,"protein":45,"carbs":65,"fat":22},{"cat":"Takeaway","name":"Beef burrito","serving":"1 wrap","cal":600,"protein":28,"carbs":70,"fat":22},{"cat":"Takeaway","name":"Nachos with cheese","serving":"1 sharing portion","cal":900,"protein":25,"carbs":90,"fat":50},{"cat":"Takeaway","name":"Footlong chicken sub (Subway-style)","serving":"1 footlong","cal":630,"protein":45,"carbs":80,"fat":12},{"cat":"Takeaway","name":"6-inch chicken sub (Subway-style)","serving":"1 six-inch","cal":320,"protein":23,"carbs":40,"fat":6},{"cat":"Takeaway","name":"Meatball marinara sub","serving":"1 six-inch","cal":480,"protein":22,"carbs":55,"fat":18},{"cat":"Takeaway","name":"Sushi, mixed roll selection","serving":"8-10 pieces","cal":400,"protein":18,"carbs":65,"fat":6},{"cat":"Takeaway","name":"Chicken katsu curry","serving":"1 portion","cal":800,"protein":35,"carbs":95,"fat":28},{"cat":"Takeaway","name":"Ramen, pork","serving":"1 bowl","cal":550,"protein":25,"carbs":65,"fat":20},{"cat":"Takeaway","name":"Burger and chips (pub meal)","serving":"1 meal","cal":950,"protein":35,"carbs":80,"fat":55},{"cat":"Takeaway","name":"Chicken shawarma wrap","serving":"1 wrap","cal":550,"protein":30,"carbs":55,"fat":22},{"cat":"Takeaway","name":"Falafel wrap","serving":"1 wrap","cal":480,"protein":15,"carbs":60,"fat":20},{"cat":"Takeaway","name":"Greek gyro wrap","serving":"1 wrap","cal":500,"protein":28,"carbs":48,"fat":22},{"cat":"Takeaway","name":"Sausage roll (bakery-style)","serving":"1 roll","cal":300,"protein":8,"carbs":22,"fat":20},{"cat":"Takeaway","name":"Steak bake (bakery-style)","serving":"1 pastry","cal":380,"protein":12,"carbs":28,"fat":24},{"cat":"Takeaway","name":"Chicken bake (bakery-style)","serving":"1 pastry","cal":420,"protein":15,"carbs":32,"fat":26}];
+const WORKOUT_PLAN = {"Upper A": ["Bench Press", "Bent-over Row", "Overhead Press", "Lat Pulldown / Pull-ups", "Incline DB Curl", "Triceps Rope Pushdown"], "Lower A": ["Back Squat", "Romanian Deadlift", "Walking Lunges", "Leg Curl", "Standing Calf Raise"], "Upper B": ["Incline DB Press", "Seated Cable Row", "DB Lateral Raise", "Face Pulls", "Barbell/EZ Curl", "Overhead Triceps Extension"], "Lower B": ["Deadlift", "Front Squat / Leg Press", "Hip Thrust", "Step-ups", "Seated Calf Raise"]};
+const CORE_FINISHER = ["Plank (45-60s)", "Side Plank, each side (30-45s)", "Dead Bug (10/side)", "Hanging Knee Raise (12-15)", "Russian Twists (15/side)"];
+const STRETCHING = ["Hamstring Stretch (30-45s/leg)", "Hip Flexor Stretch (30-45s/leg)", "Quad Stretch (30-45s/leg)", "Chest/Shoulder Stretch (30s/side)", "Cat-Cow (8-10 reps)", "Child's Pose (45-60s)", "Thoracic Rotations (8-10/side)", "Calf Stretch (30s/leg)"];
+const PLAN_CYCLE = ["Upper A", "Lower A", "Run", "Upper B", "Lower B", "Run", "Rest"];
+const ACTIVITY_MULT = {"Sedentary": 1.2, "Light": 1.375, "Moderate": 1.55, "Active": 1.725, "Very Active": 1.9};
+
+const DEFAULT_SETTINGS = {
+  age: 30, sex: "M", height: 178, weight: 84.6, goalWeight: 80,
+  activity: "Moderate", deficit: 500, startDate: "2026-09-01"
+};
+
+let state = {
+  settings: DEFAULT_SETTINGS,
+  meals: [],
+  dailyLogs: {},
+  selectedDate: fmtDate(new Date()),
+  currentTab: "today"
+};
+
+function fmtDate(d){
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,"0"), day = String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function parseDate(s){
+  const [y,m,d] = s.split("-").map(Number);
+  return new Date(y, m-1, d);
+}
+function addDays(dateStr, n){
+  const d = parseDate(dateStr);
+  d.setDate(d.getDate()+n);
+  return fmtDate(d);
+}
+function round(n, dp=0){
+  const f = Math.pow(10,dp);
+  return Math.round((n+Number.EPSILON)*f)/f;
+}
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._tid);
+  showToast._tid = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+/* ---------- storage ---------- */
+async function loadState(){
+  try{
+    const s = await window.storage.get("settings");
+    if(s && s.value) state.settings = JSON.parse(s.value);
+  }catch(e){}
+  try{
+    const m = await window.storage.get("meals");
+    if(m && m.value) state.meals = JSON.parse(m.value);
+  }catch(e){}
+  try{
+    const d = await window.storage.get("dailyLogs");
+    if(d && d.value) state.dailyLogs = JSON.parse(d.value);
+  }catch(e){}
+}
+async function saveSettings(){
+  try{ await window.storage.set("settings", JSON.stringify(state.settings), false); }
+  catch(e){ showToast("Could not save profile"); }
+}
+async function saveMeals(){
+  try{ await window.storage.set("meals", JSON.stringify(state.meals), false); }
+  catch(e){ showToast("Could not save meal"); }
+}
+async function saveDailyLogs(){
+  try{ await window.storage.set("dailyLogs", JSON.stringify(state.dailyLogs), false); }
+  catch(e){ showToast("Could not save"); }
+}
+
+/* ---------- derived calcs ---------- */
+function calcTargets(s){
+  const bmr = s.sex === "M"
+    ? 10*s.weight + 6.25*s.height - 5*s.age + 5
+    : 10*s.weight + 6.25*s.height - 5*s.age - 161;
+  const tdee = bmr * (ACTIVITY_MULT[s.activity] || 1.55);
+  const calTarget = tdee - s.deficit;
+  const protein = round(2*s.weight);
+  const fat = round(0.8*s.weight);
+  const carbRemainder = calTarget - protein*4 - fat*9;
+  const carbs = round(Math.max(carbRemainder,0)/4);
+  return { bmr: round(bmr), tdee: round(tdee), calTarget: round(calTarget), protein, fat, carbs };
+}
+function dayIndexFor(dateStr, startDate){
+  const start = parseDate(startDate);
+  const cur = parseDate(dateStr);
+  let diff = Math.floor((cur - start) / 86400000);
+  let idx = diff % 7;
+  if(idx < 0) idx += 7;
+  return idx;
+}
+function weekNumberFor(dateStr, startDate){
+  const start = parseDate(startDate);
+  const cur = parseDate(dateStr);
+  const diff = Math.floor((cur - start) / 86400000);
+  return Math.floor(diff/7) + 1;
+}
+function plannedActivityFor(dateStr){
+  return PLAN_CYCLE[dayIndexFor(dateStr, state.settings.startDate)];
+}
+function mealsForDate(dateStr){
+  return state.meals.filter(m => m.date === dateStr);
+}
+function totalsForDate(dateStr){
+  const meals = mealsForDate(dateStr);
+  return meals.reduce((acc,m)=>{
+    acc.cal += m.cal; acc.protein += m.protein; acc.carbs += m.carbs; acc.fat += m.fat;
+    return acc;
+  }, {cal:0, protein:0, carbs:0, fat:0});
+}
+function logFor(dateStr){
+  return state.dailyLogs[dateStr] || {weight:null, workoutCompleted:false, caloriesBurned:0};
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  renderHeader();
+  renderToday();
+  renderMealsTab();
+  renderTrain();
+  renderWeekly();
+  renderSettingsForm();
+}
+
+function renderHeader(){
+  const d = parseDate(state.selectedDate);
+  const today = fmtDate(new Date());
+  const label = d.toLocaleDateString(undefined, {weekday:"short", month:"short", day:"numeric"});
+  const sub = state.selectedDate === today ? "Today" : plannedActivityFor(state.selectedDate);
+  document.getElementById("dateLabel").innerHTML = `${label}<span class="sub">${sub}</span>`;
+  const wk = weekNumberFor(state.selectedDate, state.settings.startDate);
+  document.getElementById("weekBadge").textContent = (wk>=1 && wk<=6) ? `Week ${wk}` : (wk<1 ? "Pre-block" : "Block done");
+}
+
+function renderToday(){
+  const targets = calcTargets(state.settings);
+  const totals = totalsForDate(state.selectedDate);
+  const log = logFor(state.selectedDate);
+  const burned = Number(log.caloriesBurned)||0;
+  const net = totals.cal - burned;
+  const remaining = Math.max(targets.calTarget - net, 0);
+  const pct = Math.min(net / targets.calTarget, 1) || 0;
+  const circumference = 314;
+  document.getElementById("calRingFg").setAttribute("stroke-dashoffset", circumference - pct*circumference);
+  document.getElementById("calRingFg").setAttribute("stroke", net > targets.calTarget ? "#FF6B57" : "#D8FF4F");
+  document.getElementById("calRemaining").textContent = round(remaining);
+  document.getElementById("calIn").textContent = round(totals.cal);
+  document.getElementById("calBurned").textContent = round(burned);
+  document.getElementById("calTarget").textContent = round(targets.calTarget);
+
+  setMacro("Protein", totals.protein, targets.protein);
+  setMacro("Carbs", totals.carbs, targets.carbs);
+  setMacro("Fat", totals.fat, targets.fat);
+
+  document.getElementById("todayPlanName").textContent = plannedActivityFor(state.selectedDate);
+  const toggle = document.getElementById("workoutToggle");
+  toggle.classList.toggle("on", !!log.workoutCompleted);
+  document.getElementById("weightInput").value = log.weight ?? "";
+
+  const meals = mealsForDate(state.selectedDate);
+  document.getElementById("mealCount").textContent = meals.length ? `(${meals.length})` : "";
+  const listEl = document.getElementById("todayMealList");
+  listEl.innerHTML = meals.length ? meals.map(mealRowHtml).join("") : `<div class="empty">No meals logged yet</div>`;
+  listEl.querySelectorAll(".del").forEach(btn=>btn.addEventListener("click", onDeleteMeal));
+}
+
+function setMacro(name, val, target){
+  const key = name.toLowerCase();
+  document.getElementById(`m${name}`).innerHTML = `${round(val)} / ${round(target)}g`;
+  const pct = target ? Math.min((val/target)*100,100) : 0;
+  document.getElementById(`m${name}Bar`).style.width = pct+"%";
+}
+
+function mealRowHtml(m){
+  return `<div class="mealitem">
+    <div class="info">
+      <div class="name">${escapeHtml(m.name)}</div>
+      <div class="meta">${m.meal} · ${m.servings}x</div>
+    </div>
+    <div class="cal">${round(m.cal)}</div>
+    <button class="del" data-id="${m.id}" aria-label="Delete">&times;</button>
+  </div>`;
+}
+function escapeHtml(s){
+  const d = document.createElement("div"); d.textContent = s; return d.innerHTML;
+}
+async function onDeleteMeal(e){
+  const id = e.currentTarget.getAttribute("data-id");
+  state.meals = state.meals.filter(m=>String(m.id)!==String(id));
+  await saveMeals();
+  render();
+  showToast("Meal removed");
+}
+
+/* ---------- meals tab ---------- */
+function findFood(name){
+  return FOOD_DB.find(f => f.name.toLowerCase() === name.toLowerCase());
+}
+function updateMealFormPreview(){
+  const name = document.getElementById("foodSearch").value.trim();
+  const servings = Number(document.getElementById("servingsInput").value) || 1;
+  const match = findFood(name);
+  if(match){
+    document.getElementById("calInput").value = round(match.cal*servings);
+    document.getElementById("protInput").value = round(match.protein*servings,1);
+    document.getElementById("carbInput").value = round(match.carbs*servings,1);
+    document.getElementById("fatInput").value = round(match.fat*servings,1);
+  }
+}
+async function onAddMeal(){
+  const name = document.getElementById("foodSearch").value.trim();
+  if(!name){ showToast("Enter a food name"); return; }
+  const servings = Number(document.getElementById("servingsInput").value) || 1;
+  const cal = Number(document.getElementById("calInput").value) || 0;
+  const protein = Number(document.getElementById("protInput").value) || 0;
+  const carbs = Number(document.getElementById("carbInput").value) || 0;
+  const fat = Number(document.getElementById("fatInput").value) || 0;
+  const meal = document.getElementById("mealType").value;
+  state.meals.push({
+    id: Date.now()+"_"+Math.random().toString(36).slice(2,7),
+    date: state.selectedDate, meal, name, servings, cal, protein, carbs, fat
+  });
+  await saveMeals();
+  document.getElementById("foodSearch").value = "";
+  document.getElementById("servingsInput").value = "1";
+  ["calInput","protInput","carbInput","fatInput"].forEach(id=>document.getElementById(id).value="");
+  render();
+  showToast("Meal added");
+}
+function renderMealsTab(){
+  const meals = mealsForDate(state.selectedDate);
+  const el = document.getElementById("mealsFullList");
+  el.innerHTML = meals.length ? meals.map(mealRowHtml).join("") : `<div class="empty">No meals logged yet</div>`;
+  el.querySelectorAll(".del").forEach(btn=>btn.addEventListener("click", onDeleteMeal));
+}
+
+/* ---------- food db tab ---------- */
+let activeCategory = "All";
+let foodSearchTerm = "";
+function renderFoodDb(){
+  const cats = ["All", ...Array.from(new Set(FOOD_DB.map(f=>f.cat)))];
+  const chipRow = document.getElementById("categoryChips");
+  chipRow.innerHTML = cats.map(c=>`<button class="chip ${c===activeCategory?"active":""}" data-cat="${c}">${c}</button>`).join("");
+  chipRow.querySelectorAll(".chip").forEach(btn=>{
+    btn.addEventListener("click", ()=>{ activeCategory = btn.getAttribute("data-cat"); renderFoodDb(); });
+  });
+  let items = FOOD_DB;
+  if(activeCategory !== "All") items = items.filter(f=>f.cat===activeCategory);
+  if(foodSearchTerm) items = items.filter(f=>f.name.toLowerCase().includes(foodSearchTerm.toLowerCase()));
+  document.getElementById("foodDbCount").textContent = `(${items.length})`;
+  const list = document.getElementById("foodDbList");
+  list.innerHTML = items.slice(0,150).map(f=>`
+    <div class="fooditem" data-name="${escapeHtml(f.name)}">
+      <div class="frow"><span class="fname">${escapeHtml(f.name)}</span><span class="fcal">${f.cal} kcal</span></div>
+      <div class="fmeta">${f.serving} · P${f.protein}g C${f.carbs}g F${f.fat}g</div>
+    </div>`).join("") || `<div class="empty">No matches</div>`;
+  list.querySelectorAll(".fooditem").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      switchTab("meals");
+      document.getElementById("foodSearch").value = el.getAttribute("data-name");
+      updateMealFormPreview();
+      showToast("Added to meal form — set servings and tap Add");
+    });
+  });
+  const optList = document.getElementById("foodOptions");
+  optList.innerHTML = FOOD_DB.map(f=>`<option value="${escapeHtml(f.name)}">`).join("");
+}
+
+/* ---------- train tab ---------- */
+async function toggleWorkoutDone(){
+  const log = {...logFor(state.selectedDate)};
+  log.workoutCompleted = !log.workoutCompleted;
+  state.dailyLogs[state.selectedDate] = log;
+  await saveDailyLogs();
+  render();
+}
+async function onWeightChange(){
+  const val = document.getElementById("weightInput").value;
+  const log = {...logFor(state.selectedDate)};
+  log.weight = val === "" ? null : Number(val);
+  state.dailyLogs[state.selectedDate] = log;
+  await saveDailyLogs();
+  renderWeekly();
+}
+function renderTrain(){
+  const grid = document.getElementById("weekGrid");
+  const wk = weekNumberFor(state.selectedDate, state.settings.startDate);
+  const weekStart = addDays(state.settings.startDate, (Math.max(wk,1)-1)*7);
+  const today = fmtDate(new Date());
+  let html = "";
+  for(let i=0;i<7;i++){
+    const ds = addDays(weekStart, i);
+    const activity = plannedActivityFor(ds);
+    const log = logFor(ds);
+    const d = parseDate(ds);
+    const dl = d.toLocaleDateString(undefined,{weekday:"narrow"});
+    html += `<div class="daychip ${ds===today?"today":""} ${ds===state.selectedDate?"selected":""}" data-date="${ds}">
+      <div class="dl">${dl}</div><div class="dn">${d.getDate()}</div>
+      <div class="dot ${log.workoutCompleted?"show":""}"></div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll(".daychip").forEach(el=>{
+    el.addEventListener("click", ()=>{ state.selectedDate = el.getAttribute("data-date"); render(); });
+  });
+
+  const activity = plannedActivityFor(state.selectedDate);
+  document.getElementById("trainDayTitle").innerHTML = `Session: <span class="accent">${activity}</span>`;
+  const exList = document.getElementById("exerciseList");
+  let exercises = [];
+  if(WORKOUT_PLAN[activity]) exercises = [...WORKOUT_PLAN[activity], "— Core Finisher —", ...CORE_FINISHER, "— Stretching & Mobility —", ...STRETCHING];
+  else if(activity === "Run") exercises = ["Easy/moderate run with Bacchus", "— Stretching & Mobility —", ...STRETCHING];
+  else exercises = ["Rest day — light walk or full rest", "— Stretching & Mobility —", ...STRETCHING];
+  exList.innerHTML = exercises.map(ex => ex.startsWith("—")
+    ? `<li style="border:none;color:var(--text-faint);font-size:11px;padding-top:14px;">${ex.replace(/—/g,"").trim()}</li>`
+    : `<li><span>${ex}</span></li>`).join("");
+}
+
+/* ---------- weekly dashboard ---------- */
+function renderWeekly(){
+  const wk = weekNumberFor(state.selectedDate, state.settings.startDate);
+  const weekStart = addDays(state.settings.startDate, (Math.max(wk,1)-1)*7);
+  const dates = Array.from({length:7}, (_,i)=>addDays(weekStart,i));
+  let gymDone=0, runDone=0, weightSum=0, weightCount=0;
+  dates.forEach(ds=>{
+    const activity = plannedActivityFor(ds);
+    const log = logFor(ds);
+    if(log.workoutCompleted){
+      if(activity==="Run") runDone++;
+      else if(activity!=="Rest") gymDone++;
+    }
+    if(log.weight){ weightSum += Number(log.weight); weightCount++; }
+  });
+  document.getElementById("wkWorkouts").textContent = `${gymDone} / 4`;
+  document.getElementById("wkRuns").textContent = `${runDone} / 2`;
+  const avgW = weightCount ? weightSum/weightCount : null;
+  document.getElementById("wkAvgWeight").textContent = avgW ? round(avgW,1)+" kg" : "—";
+  const change = avgW ? round(avgW - state.settings.weight,1) : null;
+  document.getElementById("wkWeightChange").textContent = change===null ? "—" : (change>0?"+":"")+change+" kg";
+
+  const targets = calcTargets(state.settings);
+  const today = fmtDate(new Date());
+  const last7 = Array.from({length:7}, (_,i)=>addDays(today, i-6));
+  const chart = document.getElementById("calBarChart");
+  chart.innerHTML = last7.map(ds=>{
+    const totals = totalsForDate(ds);
+    const log = logFor(ds);
+    const net = totals.cal - (Number(log.caloriesBurned)||0);
+    const pct = targets.calTarget ? Math.min(net/targets.calTarget,1.3) : 0;
+    const h = Math.max(pct*100/1.3, net>0?4:0);
+    const over = net > targets.calTarget;
+    const d = parseDate(ds);
+    return `<div class="bcol"><div class="b ${net>0?(over?"over":"under"):""}" style="height:${h}%"></div>
+      <div class="lbl">${d.toLocaleDateString(undefined,{weekday:"narrow"})}</div></div>`;
+  }).join("");
+}
+
+/* ---------- settings tab ---------- */
+function renderSettingsForm(){
+  const s = state.settings;
+  document.getElementById("setAge").value = s.age;
+  document.getElementById("setSex").value = s.sex;
+  document.getElementById("setHeight").value = s.height;
+  document.getElementById("setWeight").value = s.weight;
+  document.getElementById("setGoalWeight").value = s.goalWeight;
+  document.getElementById("setActivity").value = s.activity;
+  document.getElementById("setDeficit").value = s.deficit;
+  document.getElementById("setStartDate").value = s.startDate;
+  const t = calcTargets(s);
+  document.getElementById("calcBMR").textContent = t.bmr + " kcal";
+  document.getElementById("calcTDEE").textContent = t.tdee + " kcal";
+  document.getElementById("calcTarget").textContent = t.calTarget + " kcal";
+  document.getElementById("calcProtein").textContent = t.protein + " g";
+  document.getElementById("calcCarb").textContent = t.carbs + " g";
+  document.getElementById("calcFat").textContent = t.fat + " g";
+}
+async function onSaveSettings(){
+  state.settings = {
+    age: Number(document.getElementById("setAge").value)||30,
+    sex: document.getElementById("setSex").value,
+    height: Number(document.getElementById("setHeight").value)||178,
+    weight: Number(document.getElementById("setWeight").value)||80,
+    goalWeight: Number(document.getElementById("setGoalWeight").value)||75,
+    activity: document.getElementById("setActivity").value,
+    deficit: Number(document.getElementById("setDeficit").value)||500,
+    startDate: document.getElementById("setStartDate").value || "2026-09-01"
+  };
+  await saveSettings();
+  render();
+  showToast("Profile saved");
+}
+
+/* ---------- tabs & nav ---------- */
+function switchTab(tab){
+  state.currentTab = tab;
+  document.querySelectorAll(".tabpanel").forEach(el=>el.classList.remove("active"));
+  document.getElementById("tab-"+tab).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active", b.getAttribute("data-tab")===tab));
+  if(tab==="food") renderFoodDb();
+  window.scrollTo(0,0);
+}
+
+function bindEvents(){
+  document.querySelectorAll(".tab-btn").forEach(b=>b.addEventListener("click", ()=>switchTab(b.getAttribute("data-tab"))));
+  document.getElementById("prevDay").addEventListener("click", ()=>{ state.selectedDate = addDays(state.selectedDate,-1); render(); });
+  document.getElementById("nextDay").addEventListener("click", ()=>{ state.selectedDate = addDays(state.selectedDate,1); render(); });
+  document.getElementById("workoutToggle").addEventListener("click", toggleWorkoutDone);
+  document.getElementById("weightInput").addEventListener("change", onWeightChange);
+  document.getElementById("addMealBtn").addEventListener("click", onAddMeal);
+  document.getElementById("foodSearch").addEventListener("input", updateMealFormPreview);
+  document.getElementById("servingsInput").addEventListener("input", updateMealFormPreview);
+  document.getElementById("foodDbSearch").addEventListener("input", (e)=>{ foodSearchTerm = e.target.value; renderFoodDb(); });
+  document.getElementById("saveSettingsBtn").addEventListener("click", onSaveSettings);
+}
+
+(async function init(){
+  await loadState();
+  bindEvents();
+  render();
+  renderFoodDb();
+})();
+</script>
+</body>
+</html>
